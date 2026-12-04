@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "seed:iteso": "node seed_iteso.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",

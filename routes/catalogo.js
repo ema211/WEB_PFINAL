@@ -19,7 +19,7 @@ const error = (res, status, message) => res.status(status).json({ error: message
 const paginacion = (query) => {
   const solicita = query.page !== undefined || query.limit !== undefined;
   const page = Math.max(1, Math.min(100000, parseInt(query.page, 10) || 1));
-  const limit = Math.max(1, Math.min(50, parseInt(query.limit, 10) || 8));
+  const limit = Math.max(1, Math.min(1000, parseInt(query.limit, 10) || 8));
   return { solicita, page, limit, skip: (page - 1) * limit };
 };
 const enviarListado = async (res, modelo, filtro, query, opciones = {}) => {

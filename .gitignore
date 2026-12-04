@@ -18,3 +18,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .ide/
+
+# Scripts locales de carga a BD
+seed_iteso.js
