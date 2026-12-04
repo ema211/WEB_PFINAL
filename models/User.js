@@ -9,19 +9,22 @@ const userSchema = new mongoose.Schema(
     nombre: {
       type: String,
       required: [true, "El nombre es obligatorio"],
-      trim: true
+      trim: true,
+      maxlength: [50, "El nombre no puede superar 50 caracteres"]
     },
     apellidos: {
       type: String,
       required: [true, "Los apellidos son obligatorios"],
-      trim: true
+      trim: true,
+      maxlength: [70, "Los apellidos no pueden superar 70 caracteres"]
     },
     correo: {
       type: String,
       required: [true, "El correo es obligatorio"],
       unique: true,
       lowercase: true,
-      trim: true
+      trim: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "El correo no es válido"]
     },
     password: {
       type: String,
@@ -35,25 +38,33 @@ const userSchema = new mongoose.Schema(
     },
     imagen: {
       type: String,
-      default: ""
+      default: "",
+      trim: true
     }
   },
   { timestamps: true }
 );
 
-// Encripta la contraseña antes de guardar si fue creada o modificada
+// Encripta la contraseña antes de guardar si fue creada o modificada.
 userSchema.pre("save", function (next) {
   if (!this.isModified("password")) return next();
+
   this.password = bcrypt.hashSync(this.password, 10);
   next();
 });
 
-// Genera token JWT validando la contraseña (mismo patrón visto en clase)
+// Genera un JWT despues de comprobar la contraseña.
 userSchema.methods.generateToken = function (passwordPlano) {
-  const privateKey = process.env.TOKEN_KEY || "UniSchedule_ClaveSecreta_O2026";
+  const privateKey = process.env.TOKEN_KEY;
+
+  if (!privateKey) {
+    throw new Error("Falta configurar TOKEN_KEY en las variables de entorno");
+  }
+
   if (!bcrypt.compareSync(passwordPlano, this.password)) {
     return null;
   }
+
   const payload = {
     _id: this._id,
     correo: this.correo,
@@ -61,10 +72,11 @@ userSchema.methods.generateToken = function (passwordPlano) {
     apellidos: this.apellidos,
     tipoUsuario: this.tipoUsuario
   };
+
   return jwt.sign(payload, privateKey, { expiresIn: "4h" });
 };
 
-// Ocultar password al serializar a JSON
+// Nunca enviar la contraseña al frontend.
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;
