@@ -1,0 +1,22 @@
+/* Estilos exclusivos del módulo Daniel. No altera styles.css compartido. */
+.catalogo-hero{background:linear-gradient(110deg,#fff 0%,#f0f5ff 100%);border:1px solid var(--border-color);border-radius:16px;padding:28px}
+.catalogo-kicker{color:#4f46e5;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.catalogo-card{height:100%;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;transition:transform .15s,box-shadow .15s}
+.catalogo-card:hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(15,23,42,.08)}
+.catalogo-icon{width:48px;height:48px;border-radius:12px;background:#eef2ff;color:#4f46e5;display:grid;place-items:center;font-size:1.5rem}
+.catalogo-muted{color:#64748b;font-size:.9rem}
+.catalogo-metric{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px}
+.catalogo-table th{white-space:nowrap;color:#64748b;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.catalogo-table td{vertical-align:middle}
+.catalogo-table .btn{white-space:nowrap}
+.catalogo-empty{border:1px dashed #cbd5e1;border-radius:16px;text-align:center;background:#fff;padding:42px 20px;color:#64748b}
+.catalogo-filter{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px}
+.catalogo-horario{display:inline-block;background:#eff6ff;color:#1d4ed8;border-radius:7px;font-size:.77rem;padding:4px 8px;margin:2px}
+.catalogo-feedback{min-height:24px}
+.catalogo-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.catalogo-badge{font-weight:600;background:#eef2ff;color:#4338ca;padding:4px 9px;border-radius:99px;font-size:.73rem}
+.catalogo-section-title{font-size:1.55rem;font-weight:750;letter-spacing:-.02em}
+.catalogo-modal-subtitle{font-size:.8rem;color:#64748b}
+.catalogo-login{max-width:460px;margin:4rem auto}
+#catalogo-auth[hidden],#catalogo-panel[hidden],#catalogo-login-panel[hidden]{display:none!important}
+@media(max-width:767px){.catalogo-hero{padding:20px}.catalogo-table{min-width:620px}}
