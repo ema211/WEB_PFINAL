@@ -24,9 +24,19 @@
         <section class="us-card p-4 mb-3">
             <h2 class="h5" id="credits"></h2>
 
-            <form id="form" class="d-flex gap-2 flex-wrap">
-                <select id="subject" class="form-select w-auto" required></select>
-                <button class="btn btn-us-primary">Marcar aprobada</button>
+            <form id="form" class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                        <input id="subject-filter" type="text" class="form-control border-start-0" placeholder="Escribe clave o nombre para filtrar...">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <select id="subject" class="form-select" required></select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button class="btn btn-us-primary">Marcar aprobada</button>
+                </div>
             </form>
         </section>
 
