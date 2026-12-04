@@ -1,8 +1,0 @@
-Login / Register (JWT)  |  / 20
-CRUD Backend            |  / 30
-CRUD Frontend           |  / 20
-MongoDB / Mongoose      |  / 10
-Manejo de errores       |  / 10
-Despliege en Render     |  / 5
-Interfaz responsiva     |  / 5
--------- TOTAL -------- |  / 100
