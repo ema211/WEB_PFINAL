@@ -1,6 +1,6 @@
 "use strict";
 
-/** Módulo Daniel: Catálogo y Oferta Académica. */
+/*Catálogo y Oferta Académica. */
 const express = require("express");
 const mongoose = require("mongoose");
 const Asignatura = require("../models/Asignatura");
@@ -98,14 +98,13 @@ const filtroAsignaturas = q => {
   return { filtro };
 };
 
-// GET compatibles: sin page/limit devuelven ARREGLO para no romper al resto del equipo.
-// Con ?page=1&limit=8 devuelven { data, total, page, limit, totalPages }.
+
 router.get("/asignaturas", async (req, res, next) => {
   try {
     const r = filtroAsignaturas(req.query);
     if (r.error) return error(res, 400, r.error);
-    // Filtro opcional por día y/u hora: sólo materias con oferta en ese bloque.
-    // Sin estos parámetros se mantiene la respuesta original para el Constructor.
+
+
     const dia = limpiar(req.query.dia), hora = limpiar(req.query.hora);
     if (dia || hora) {
       if (dia && !DIAS.has(dia)) return error(res, 400, "Día inválido");

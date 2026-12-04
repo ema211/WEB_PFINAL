@@ -1,4 +1,5 @@
 "use strict";
+
 document.addEventListener("DOMContentLoaded", () => {
   document.body.dataset.adminPage="admin_ofertas";
   renderNavbar("admin_ofertas");

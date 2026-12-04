@@ -1,6 +1,7 @@
 "use strict";
 
-/** Utilidades del módulo Daniel: usa el apiFetch compartido del equipo. */
+//Logica para el catalogo
+
 const Catalogo = (() => {
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);

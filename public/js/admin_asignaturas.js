@@ -1,10 +1,12 @@
 "use strict";
+
 document.addEventListener("DOMContentLoaded", () => {
   document.body.dataset.adminPage = "admin_asignaturas";
   renderNavbar("admin_asignaturas");
   const C = Catalogo, $ = C.$;
   const modal = bootstrap.Modal.getOrCreateInstance($("asig-modal"));
   let page = 1, records = [];
+  
   async function cargar() {
     C.avisar("asig-feedback", "");
     $("asig-body").innerHTML = '<tr><td colspan="5">Cargando...</td></tr>';

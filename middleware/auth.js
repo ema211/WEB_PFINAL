@@ -35,8 +35,8 @@ async function verifyToken(req, res, next) {
   }
 
   try {
-    
-    // Consultar el usuario actual también permite reconocer cambios de rol.
+
+    // Consultar el usuario actual tambien permite reconocer cambios de rol
     const user = await User.findById(decoded._id).select("-password");
 
     if (!user) {

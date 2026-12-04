@@ -92,8 +92,7 @@ function detectarCruces(ofertas) {
 }
 
 /**
- * Calcula las métricas usadas en las tarjetas de Mis Horarios y en la tabla
- * "Tu decisión, con todos los datos" del Comparador de Horarios.
+ * Calcula las métricas usadas en las tarjetas de Mis Horarios y en la tabla del Comparador de Horarios.
  */
 function calcularMetricas(ofertas) {
   let totalCreditos = 0;

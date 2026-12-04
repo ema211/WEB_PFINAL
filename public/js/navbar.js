@@ -1,6 +1,8 @@
 "use strict";
 
-// Renderiza el navbar según el usuario y su rol.
+// Logica para el navbar
+
+// Mostramos el menu dependiendo del tipo de usuario.
 function renderNavbar(activePage) {
   const container = document.getElementById("navbar-container");
   if (!container) return;
@@ -51,8 +53,8 @@ function renderNavbar(activePage) {
       </div>
     `;
   } else {
-    // En la página principal los modales están disponibles y se abren directamente.
-    // En las demás páginas, los enlaces regresan al inicio y abren el modal solicitado.
+    
+    // Si los modales están en esta página, podemos abrirlos directamente y si no regresamos al inicio para abrir el que corresponda
     const hayModalesAuth = document.getElementById("modalLogin") && document.getElementById("modalRegistro");
 
     if (hayModalesAuth) {

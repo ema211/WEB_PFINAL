@@ -1,9 +1,7 @@
 "use strict";
 
 /**
- * MÓDULO 4 — JESÚS (Rama: ema)
- * Responsabilidad: CRUD de Horarios del estudiante, validación de prerrequisitos,
- * detección de cruces de horario y cálculo de métricas para el Comparador.
+ * Módulo para crear y administrar los horarios de los estudiantes.
  */
 
 const express = require("express");

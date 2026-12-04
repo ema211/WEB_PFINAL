@@ -1,9 +1,6 @@
 "use strict";
 
-/**
- * Helper compartido para llamadas a la REST API de UniSchedule.
- * Adjunta automáticamente el token JWT en el header "x-auth".
- */
+// Funcion para hacer peticiones al servidor y enviar el token de inicio de sesión.
 
 const API_BASE = "/api";
 

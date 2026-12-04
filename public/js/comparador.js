@@ -1,9 +1,6 @@
 "use strict";
 
-/**
- * Lógica Front-end del Comparador de Horarios (Módulo 4 — Jesús).
- * Renderiza dos horarios lado a lado (grid semanal 07:00-17:00) y la tabla de métricas.
- */
+//Logica para el comparador de horarios
 
 const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
 const HORA_INICIO_GRID = 7;  // 07:00

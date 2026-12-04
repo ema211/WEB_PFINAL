@@ -1,9 +1,6 @@
 "use strict";
 
-/**
- * Lógica Front-end de la pantalla Mis Horarios (Módulo 4 — Jesús).
- * Consume GET / POST / PUT / DELETE /api/horarios y POST /api/horarios/:id/clonar.
- */
+//Logica para la pantalla Mis Horarios 
 
 let horariosLista = [];
 let ofertasCatalogo = [];

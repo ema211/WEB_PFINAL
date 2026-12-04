@@ -167,7 +167,7 @@ router.get("/usuarios/:idUsuario", verifyToken, async (req, res, next) => {
   }
 });
 
-// PUT /api/usuarios/:idUsuario -Actualizar perfil propio o datos/rol como Admin.
+// PUT /api/usuarios/:idUsuario -Actualizar perfil propio o datos/rol como Admin
 router.put("/usuarios/:idUsuario", verifyToken, async (req, res, next) => {
   try {
     const esAdmin = req.user.tipoUsuario === "administrador";
@@ -243,7 +243,7 @@ router.put("/usuarios/:idUsuario", verifyToken, async (req, res, next) => {
   }
 });
 
-// DELETE /api/usuarios/:idUsuario - Eliminar usuario (solo administrador).
+// DELETE /api/usuarios/:idUsuario - Eliminar usuario (solo administrador)
 router.delete("/usuarios/:idUsuario", verifyToken, verifyAdmin, async (req, res, next) => {
   try {
     if (req.user._id.toString() === req.params.idUsuario) {
