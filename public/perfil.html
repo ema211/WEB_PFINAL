@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mi perfil · UniSchedule</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="navbar-container"></div>
+
+    <main class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+          <div class="mb-4">
+            <p class="text-uppercase fw-bold small text-primary mb-1">Mi cuenta</p>
+            <h1 class="h2 fw-bold mb-1">Mi perfil</h1>
+            <p class="text-secondary mb-0">Consulta y actualiza tus datos personales.</p>
+          </div>
+
+          <section class="us-card p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 76px; height: 76px; overflow: hidden; flex-shrink: 0;">
+                <i id="avatar-icon" class="bi bi-person-fill fs-1"></i>
+                <img id="profile-avatar" src="" alt="Foto de perfil" class="w-100 h-100 d-none" style="object-fit: cover;" />
+              </div>
+              <div>
+                <h2 class="h5 fw-bold mb-1" id="profile-name">Mi cuenta</h2>
+                <span class="badge text-bg-light" id="profile-role">Estudiante</span>
+              </div>
+            </div>
+
+            <div id="profile-message" class="alert d-none" role="alert"></div>
+
+            <form id="profile-form">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="profile-nombre" class="form-label">Nombre</label>
+                  <input type="text" class="form-control" id="profile-nombre" name="nombre" maxlength="50" required />
+                </div>
+                <div class="col-md-6">
+                  <label for="profile-apellidos" class="form-label">Apellidos</label>
+                  <input type="text" class="form-control" id="profile-apellidos" name="apellidos" maxlength="70" required />
+                </div>
+                <div class="col-12">
+                  <label for="profile-correo" class="form-label">Correo electrónico</label>
+                  <input type="email" class="form-control" id="profile-correo" name="correo" required />
+                </div>
+                <div class="col-12">
+                  <label for="profile-imagen" class="form-label">Imagen o avatar (URL)</label>
+                  <input type="url" class="form-control" id="profile-imagen" name="imagen" placeholder="https://ejemplo.com/mi-foto.jpg" />
+                  <div class="form-text">Opcional. Puedes pegar un enlace a una imagen.</div>
+                </div>
+                <div class="col-12">
+                  <label for="profile-password" class="form-label">Nueva contraseña</label>
+                  <input type="password" class="form-control" id="profile-password" name="password" minlength="8" autocomplete="new-password" />
+                  <div class="form-text">Déjala vacía si no deseas cambiarla. Si la cambias, debe tener al menos 8 caracteres.</div>
+                </div>
+              </div>
+              <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-us-primary" id="profile-save">Guardar cambios</button>
+                <a href="/index.html" class="btn btn-outline-secondary">Volver al inicio</a>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="us-footer">
+      <div class="container"><span>UniSchedule · Planeación académica</span></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/navbar.js"></script>
+    <script src="/js/perfil.js"></script>
+  </body>
+</html>
