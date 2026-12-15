@@ -187,7 +187,10 @@ router.get("/ofertas", async (req, res, next) => {
       if (hora) { bloque.horaInicio = { $lte: hora }; bloque.horaFin = { $gt: hora }; }
       f.horarios = { $elemMatch: bloque };
     }
-    return await enviarListado(res, Oferta, f, q, { sort: { periodo: -1, profesor: 1 }, populate: "idAsignatura" });
+    return await enviarListado(res, Oferta, f, q, {
+      sort: { periodo: -1, profesor: 1 },
+      populate: { path: "idAsignatura", select: "clave nombre creditos departamento" }
+    });
   } catch (e) { next(e); }
 });
 router.get("/ofertas/:idOferta", async (req, res, next) => {

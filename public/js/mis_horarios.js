@@ -4,6 +4,8 @@
 
 let horariosLista = [];
 let ofertasCatalogo = [];
+let ofertasCargando = false;
+let ofertasSeleccionadasSet = new Set();
 let modalHorarioObj = null;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -44,6 +46,7 @@ function configurarEventos() {
   document.getElementById("btn-empty-nuevo").addEventListener("click", () => abrirModalNuevo());
   document.getElementById("input-buscar").addEventListener("input", renderizarHorarios);
   document.getElementById("select-estado").addEventListener("change", renderizarHorarios);
+  document.getElementById("modal-buscar-oferta").addEventListener("input", () => pintarCheckboxesOfertas());
   document.getElementById("form-horario").addEventListener("submit", guardarHorarioForm);
 }
 
@@ -84,10 +87,19 @@ async function cargarHorarios() {
 }
 
 async function cargarOfertas() {
+  ofertasCargando = true;
   try {
-    ofertasCatalogo = await apiFetch("/ofertas");
+    const res = await apiFetch("/ofertas");
+    ofertasCatalogo = Array.isArray(res) ? res : (res.data || []);
   } catch (err) {
     console.error("No se pudieron cargar ofertas:", err);
+  } finally {
+    ofertasCargando = false;
+    // Si el modal ya estaba abierto mientras cargaban, lo actualizamos al instante
+    const modalEl = document.getElementById("modalHorario");
+    if (modalEl && modalEl.classList.contains("show")) {
+      pintarCheckboxesOfertas();
+    }
   }
 }
 
@@ -204,34 +216,88 @@ function renderizarHorarios() {
     .join("");
 }
 
-function pintarCheckboxesOfertas(seleccionadasIds = []) {
+function normalizarTexto(txt) {
+  return String(txt || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function pintarCheckboxesOfertas(seleccionadasIds = null) {
   const cont = document.getElementById("lista-ofertas-check");
-  const setSel = new Set(seleccionadasIds.map(String));
+  if (Array.isArray(seleccionadasIds)) {
+    ofertasSeleccionadasSet = new Set(seleccionadasIds.map(String));
+  }
+
+  if (ofertasCargando && ofertasCatalogo.length === 0) {
+    cont.innerHTML = '<p class="text-secondary small m-2">Cargando ofertas disponibles...</p>';
+    return;
+  }
 
   if (ofertasCatalogo.length === 0) {
     cont.innerHTML = '<p class="text-secondary small m-2">No hay ofertas disponibles.</p>';
     return;
   }
 
-  cont.innerHTML = ofertasCatalogo
-    .map((o) => {
-      const asig = o.idAsignatura || {};
-      const horarioTxt = (o.horarios || [])
-        .map((b) => `${b.dia.slice(0, 3)} ${b.horaInicio}-${b.horaFin}`)
-        .join(" / ");
-      const checked = setSel.has(String(o._id)) ? "checked" : "";
+  const inputFiltro = document.getElementById("modal-buscar-oferta");
+  const filtro = normalizarTexto(inputFiltro ? inputFiltro.value.trim() : "");
 
-      return `
-        <label class="d-flex align-items-start gap-2 p-2 border-bottom mb-0" style="cursor: pointer;">
-          <input type="checkbox" class="form-check-input mt-1 oferta-check" value="${o._id}" ${checked} />
-          <div class="flex-grow-1 small">
-            <div class="fw-semibold">${asig.clave || ""} - ${asig.nombre || ""} <span class="text-secondary fw-normal">(${asig.creditos || 0} cr · ${o.seccion || ""})</span></div>
-            <div class="text-secondary">${o.profesor} · ${horarioTxt}</div>
-          </div>
-        </label>
-      `;
-    })
-    .join("");
+  // Mostrar primero las seleccionadas y luego hasta 80 coincidencias para mantener el modal ágil
+  const coincidencias = ofertasCatalogo.filter((o) => {
+    if (!filtro) return true;
+    const asig = o.idAsignatura || {};
+    const texto = normalizarTexto(`${asig.clave || ""} ${asig.nombre || ""} ${o.profesor || ""} ${o.seccion || ""}`);
+    return texto.includes(filtro);
+  });
+
+  const ordenadas = [
+    ...coincidencias.filter((o) => ofertasSeleccionadasSet.has(String(o._id))),
+    ...coincidencias.filter((o) => !ofertasSeleccionadasSet.has(String(o._id)))
+  ];
+
+  const visibles = ordenadas.slice(0, 80);
+
+  if (visibles.length === 0) {
+    cont.innerHTML = '<p class="text-secondary small m-2">Sin coincidencias para esa búsqueda.</p>';
+    return;
+  }
+
+  const avisoExtra =
+    ordenadas.length > visibles.length
+      ? `<p class="text-secondary small m-2">Mostrando ${visibles.length} de ${ordenadas.length} ofertas. Escribe en el buscador para filtrar.</p>`
+      : "";
+
+  cont.innerHTML =
+    avisoExtra +
+    visibles
+      .map((o) => {
+        const asig = o.idAsignatura || {};
+        const horarioTxt = (o.horarios || [])
+          .map((b) => `${b.dia.slice(0, 3)} ${b.horaInicio}-${b.horaFin}`)
+          .join(" / ");
+        const checked = ofertasSeleccionadasSet.has(String(o._id)) ? "checked" : "";
+
+        return `
+          <label class="d-flex align-items-start gap-2 p-2 border-bottom mb-0" style="cursor: pointer;">
+            <input type="checkbox" class="form-check-input mt-1 oferta-check" value="${o._id}" ${checked} />
+            <div class="flex-grow-1 small">
+              <div class="fw-semibold">${asig.clave || ""} - ${asig.nombre || ""} <span class="text-secondary fw-normal">(${asig.creditos || 0} cr · ${o.seccion || ""})</span></div>
+              <div class="text-secondary">${o.profesor} · ${horarioTxt}</div>
+            </div>
+          </label>
+        `;
+      })
+      .join("");
+
+  cont.querySelectorAll(".oferta-check").forEach((chk) => {
+    chk.addEventListener("change", () => {
+      if (chk.checked) {
+        ofertasSeleccionadasSet.add(chk.value);
+      } else {
+        ofertasSeleccionadasSet.delete(chk.value);
+      }
+    });
+  });
 }
 
 function abrirModalNuevo() {
@@ -240,6 +306,7 @@ function abrirModalNuevo() {
   document.getElementById("horario-nombre").value = "";
   document.getElementById("horario-etiqueta").value = "Personalizado";
   document.getElementById("horario-estado").value = "guardado";
+  document.getElementById("modal-buscar-oferta").value = "";
   document.getElementById("modal-error").classList.add("d-none");
   pintarCheckboxesOfertas([]);
   modalHorarioObj.show();
@@ -254,6 +321,7 @@ function abrirModalEditar(id) {
   document.getElementById("horario-nombre").value = h.nombre;
   document.getElementById("horario-etiqueta").value = h.etiqueta || "";
   document.getElementById("horario-estado").value = h.estado || "guardado";
+  document.getElementById("modal-buscar-oferta").value = "";
   document.getElementById("modal-error").classList.add("d-none");
 
   const idsActuales = (h.ofertas || []).map((o) => o._id || o);
@@ -267,7 +335,7 @@ async function guardarHorarioForm(e) {
   errorBox.classList.add("d-none");
 
   const id = document.getElementById("horario-id").value;
-  const ofertas = Array.from(document.querySelectorAll(".oferta-check:checked")).map((c) => c.value);
+  const ofertas = Array.from(ofertasSeleccionadasSet);
 
   const payload = {
     nombre: document.getElementById("horario-nombre").value.trim(),
