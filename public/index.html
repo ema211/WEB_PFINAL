@@ -118,7 +118,7 @@
           <div class="modal-header border-0 pb-0">
             <div>
               <h2 class="modal-title fs-4 fw-bold" id="modalRegistroLabel">Crear Cuenta</h2>
-              <p class="text-secondary small mb-0">Regístrate con tu correo <strong>institucional</strong> para comenzar.</p>
+              <p class="text-secondary small mb-0">Ingresa tus datos y el código de invitación para crear tu cuenta.</p>
             </div>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
           </div>
@@ -135,9 +135,8 @@
                   <input type="text" class="form-control" id="registro-apellidos" name="apellidos" placeholder="Tus apellidos" maxlength="70" autocomplete="family-name" required />
                 </div>
                 <div class="col-12">
-                  <label for="registro-correo" class="form-label">Correo institucional</label>
-                  <input type="email" class="form-control" id="registro-correo" name="correo" placeholder="correo@iteso.mx" autocomplete="email" required />
-                  <div class="form-text">Utiliza tu cuenta de correo del ITESO.</div>
+                  <label for="registro-correo" class="form-label">Correo electrónico</label>
+                  <input type="email" class="form-control" id="registro-correo" name="correo" placeholder="tu@correo.com" autocomplete="email" required />
                 </div>
                 <div class="col-12">
                   <label for="registro-password" class="form-label">Contraseña</label>
@@ -147,6 +146,11 @@
                 <div class="col-12">
                   <label for="registro-confirmar" class="form-label">Confirmar contraseña</label>
                   <input type="password" class="form-control" id="registro-confirmar" name="confirmarPassword" placeholder="Repite tu contraseña" minlength="8" autocomplete="new-password" required />
+                </div>
+                <div class="col-12">
+                  <label for="registro-codigo" class="form-label">Código de invitación</label>
+                  <input type="password" class="form-control" id="registro-codigo" name="codigoAcceso" placeholder="Ingresa la llave de acceso" autocomplete="off" required />
+                  <div class="form-text">Necesitas el código secreto para crear una cuenta nueva.</div>
                 </div>
                 <div class="col-12">
                   <label for="registro-rol" class="form-label">Rol</label>

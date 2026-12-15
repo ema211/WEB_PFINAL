@@ -91,11 +91,18 @@ function registrarUsuario(event) {
         return;
     }
 
+    let codigoAcceso = formulario.elements.codigoAcceso ? formulario.elements.codigoAcceso.value.trim() : "";
+    if (!codigoAcceso) {
+        mostrarMensajeAuth(mensaje, "Ingresa el código de invitación", "danger");
+        return;
+    }
+
     let datos = {
         nombre: formulario.elements.nombre.value.trim(),
         apellidos: formulario.elements.apellidos.value.trim(),
         correo: formulario.elements.correo.value.trim(),
-        password: password
+        password: password,
+        codigoAcceso: codigoAcceso
     };
 
     boton.disabled = true;

@@ -23,6 +23,16 @@ function esUrlDeImagenValida(valor) {
 // El rol siempre se asigna como "estudiante"
 router.post("/usuarios", async (req, res, next) => {
   try {
+    const codigoServidor = process.env.INVITE_CODE;
+    if (!codigoServidor) {
+      return res.status(500).json({ error: "El registro no está habilitado (falta configurar INVITE_CODE)" });
+    }
+
+    const codigoAcceso = typeof req.body.codigoAcceso === "string" ? req.body.codigoAcceso.trim() : "";
+    if (!codigoAcceso || codigoAcceso !== codigoServidor) {
+      return res.status(403).json({ error: "Código de invitación inválido" });
+    }
+
     const nombre = typeof req.body.nombre === "string" ? req.body.nombre.trim() : "";
     const apellidos = typeof req.body.apellidos === "string" ? req.body.apellidos.trim() : "";
     const correo = typeof req.body.correo === "string" ? req.body.correo.trim().toLowerCase() : "";
