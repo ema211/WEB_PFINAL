@@ -72,7 +72,7 @@ if (user) {
     const hideApproved = $("hide-approved").checked;
 
     const filtradas = offers.filter((o) => {
-      if (!o.idAsignatura || o.periodo !== "Otoño 2026") return false;
+      if (!o.idAsignatura || o.periodo !== "Verano 2027") return false;
       if (hideApproved && approved.has(uid(o.idAsignatura))) return false;
       if (q && !normalizarTxt(`${label(o.idAsignatura)} ${o.profesor} ${o.seccion || ""}`).includes(q)) return false;
 
@@ -106,7 +106,7 @@ if (user) {
           const m = missing(o);
           const yaAprobada = approved.has(uid(o.idAsignatura));
           const yaAgregada = selected.some((s) => uid(s.idAsignatura) === uid(o.idAsignatura));
-          const blocked = m.length > 0 || yaAgregada || credits() + o.idAsignatura.creditos > 40;
+          const blocked = m.length > 0 || yaAgregada;
 
           let estadoHtml = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>Prerrequisitos cumplidos</span>';
           if (m.length) {
@@ -242,8 +242,7 @@ if (user) {
       asyncSection.classList.add("d-none");
     }
 
-    $("total").textContent = `Total créditos: ${credits()} / 40 · ${selected.length} materias · ${pairs} cruce(s)`;
-    $("progress").style.width = Math.min(100, (credits() / 40) * 100) + "%";
+    $("total").textContent = `Total créditos: ${credits()} · ${selected.length} materias · ${pairs} cruce(s)`;
     $("save").disabled = !!pairs;
     $("clone").disabled = !id;
   }
@@ -260,8 +259,7 @@ if (user) {
       if (
         o &&
         !missing(o).length &&
-        !selected.some((s) => uid(s.idAsignatura) === uid(o.idAsignatura)) &&
-        credits() + o.idAsignatura.creditos <= 40
+        !selected.some((s) => uid(s.idAsignatura) === uid(o.idAsignatura))
       ) {
         selected.push(o);
         render();
@@ -282,7 +280,7 @@ if (user) {
     const result = await write("/horarios" + (id ? "/" + id : ""), id ? "PUT" : "POST", {
       nombre: $("name").value.trim(),
       etiqueta: $("tag").value,
-      periodo: "Otoño 2026",
+      periodo: "Verano 2027",
       estado,
       ofertas: selected.map((o) => o._id)
     });

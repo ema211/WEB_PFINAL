@@ -84,7 +84,7 @@ function renderNavbar(activePage) {
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/index.html">
           <span class="us-brand-icon"><i class="bi bi-calendar3"></i></span>
           <span>UniSchedule</span>
-          <span class="us-badge-periodo ms-1">${isAdmin ? "Rol: Administrador" : "Periodo: Otoño 2026"}</span>
+          <span class="us-badge-periodo ms-1">${isAdmin ? "Rol: Administrador" : "Periodo: Verano 2027"}</span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#usNavbarNav" aria-controls="usNavbarNav" aria-expanded="false" aria-label="Abrir menú">
           <span class="navbar-toggler-icon"></span>

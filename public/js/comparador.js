@@ -272,7 +272,7 @@ function construirTarjetaHorario(h) {
 
       <div class="row g-2 mb-3">
         <div class="col-6">
-          <div class="us-kpi-number">${m.totalCreditos} <span class="fs-6 fw-normal text-secondary">/ ${m.limiteCreditos} créditos</span></div>
+          <div class="us-kpi-number">${m.totalCreditos} <span class="fs-6 fw-normal text-secondary">créditos</span></div>
           <div class="small text-secondary">Total inscrito · ${m.totalMaterias} materias</div>
         </div>
         <div class="col-6">
@@ -439,7 +439,7 @@ async function compartirResumen() {
   if (!h1 || !h2) return;
 
   const texto =
-    `UniSchedule · Comparativa Otoño 2026\n` +
+    `UniSchedule · Comparativa Verano 2027\n` +
     `1) ${h1.nombre} (${h1.etiqueta}): ${h1.metricas.totalCreditos} cr | ${h1.metricas.diasLibres.cantidad} días libres | ${h1.metricas.huecosHoras}h huecos\n` +
     `2) ${h2.nombre} (${h2.etiqueta}): ${h2.metricas.totalCreditos} cr | ${h2.metricas.diasLibres.cantidad} días libres | ${h2.metricas.huecosHoras}h huecos`;
 

@@ -12,7 +12,6 @@ const Prerrequisito = require("../models/Prerrequisito");
 const Historial = require("../models/Historial");
 const { verifyToken } = require("../middleware/auth");
 const {
-  LIMITE_CREDITOS,
   detectarCruces,
   calcularMetricas
 } = require("../utils/horarios_utils");
@@ -65,16 +64,6 @@ async function validarOfertasParaHorario(idUsuario, ofertaIds, estado) {
       status: 400,
       error: resultadoCruces.materiasDuplicadas[0].mensaje,
       detalle: resultadoCruces.materiasDuplicadas
-    };
-  }
-
-  // Validar tope de créditos (40)
-  const metricas = calcularMetricas(ofertas);
-  if (metricas.totalCreditos > LIMITE_CREDITOS) {
-    return {
-      ok: false,
-      status: 400,
-      error: `El horario excede el límite de ${LIMITE_CREDITOS} créditos (actual: ${metricas.totalCreditos}).`
     };
   }
 
@@ -183,7 +172,7 @@ router.post("/horarios", verifyToken, async (req, res, next) => {
       idUsuario: req.userInfo._id,
       nombre: nombre.trim(),
       etiqueta: (etiqueta || "Personalizado").trim(),
-      periodo: (periodo || "Otoño 2026").trim(),
+      periodo: (periodo || "Verano 2027").trim(),
       estado: estadoFinal,
       ofertas: ofertas || []
     });

@@ -22,7 +22,7 @@ const horarioSchema = new mongoose.Schema(
     periodo: {
       type: String,
       trim: true,
-      default: "Otoño 2026"
+      default: "Verano 2027"
     },
     estado: {
       type: String,

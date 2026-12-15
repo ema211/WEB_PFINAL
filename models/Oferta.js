@@ -49,7 +49,7 @@ const ofertaSchema = new mongoose.Schema(
       type: String,
       required: [true, "El periodo es obligatorio"],
       trim: true,
-      default: "Otoño 2026"
+      default: "Verano 2027"
     },
     seccion: {
       type: String,

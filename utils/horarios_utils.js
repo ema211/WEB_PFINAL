@@ -6,7 +6,6 @@
  */
 
 const DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
-const LIMITE_CREDITOS = 40;
 
 /**
  * Convierte una hora "HH:MM" (ej. "09:30") a minutos desde medianoche (570).
@@ -189,7 +188,6 @@ function calcularMetricas(ofertas) {
 
   return {
     totalCreditos,
-    limiteCreditos: LIMITE_CREDITOS,
     totalMaterias: ofertas.length,
     horasSemana,
     horasSincronas,
@@ -209,7 +207,6 @@ function calcularMetricas(ofertas) {
 
 module.exports = {
   DIAS_SEMANA,
-  LIMITE_CREDITOS,
   horaAMinutos,
   detectarCruces,
   calcularMetricas

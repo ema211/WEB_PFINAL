@@ -30,7 +30,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // Healthcheck útil para Render
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, app: "UniSchedule", periodo: "Otoño 2026" });
+  res.json({ ok: true, app: "UniSchedule", periodo: "Verano 2027" });
 });
 
 // Montaje de rutas de la REST API

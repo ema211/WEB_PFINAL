@@ -134,7 +134,6 @@ function renderizarHorarios() {
     .map((h) => {
       const m = h.metricas;
       const sinCruces = !h.cruces.tieneCruces;
-      const porcentajeCreditos = Math.min(100, Math.round((m.totalCreditos / m.limiteCreditos) * 100));
 
       const materiasHtml = (h.ofertas || [])
         .map((o, idx) => {
@@ -169,7 +168,7 @@ function renderizarHorarios() {
 
             <div class="row g-3 mb-3">
               <div class="col-4">
-                <div class="us-kpi-number">${m.totalCreditos} <span class="fs-6 fw-normal text-secondary">/ ${m.limiteCreditos}</span></div>
+                <div class="us-kpi-number">${m.totalCreditos}</div>
                 <div class="small text-secondary">Créditos (${m.totalMaterias} mat.)</div>
               </div>
               <div class="col-4">
@@ -180,10 +179,6 @@ function renderizarHorarios() {
                 <div class="us-kpi-number">${m.horasSemana}h</div>
                 <div class="small text-secondary">Clase / semana</div>
               </div>
-            </div>
-
-            <div class="progress mb-3" style="height: 6px;">
-              <div class="progress-bar bg-primary" style="width: ${porcentajeCreditos}%"></div>
             </div>
 
             <div class="row g-2 mb-3 flex-grow-1">
