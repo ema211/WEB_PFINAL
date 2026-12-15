@@ -273,15 +273,31 @@ function pintarCheckboxesOfertas(seleccionadasIds = null) {
       .map((o) => {
         const asig = o.idAsignatura || {};
         const horarioTxt = (o.horarios || [])
-          .map((b) => `${b.dia.slice(0, 3)} ${b.horaInicio}-${b.horaFin}`)
+          .map((b) => {
+            if (b.modalidadSesion === "asincrona" || b.dia === "Sábado") return "Asíncrono";
+            const tag = b.modalidadSesion === "en_linea" ? "En línea" : (b.salon || "");
+            return `${b.dia.slice(0, 3)} ${b.horaInicio}-${b.horaFin}${tag ? " (" + tag + ")" : ""}`;
+          })
           .join(" / ");
+        const modLabel = o.modalidad || "Presencial";
+        const modCls =
+          modLabel === "En línea"
+            ? "us-mod-en-linea"
+            : modLabel === "Asíncrona"
+            ? "us-mod-asincrona"
+            : modLabel.startsWith("Mixta")
+            ? "us-mod-mixta"
+            : "us-mod-presencial";
         const checked = ofertasSeleccionadasSet.has(String(o._id)) ? "checked" : "";
 
         return `
           <label class="d-flex align-items-start gap-2 p-2 border-bottom mb-0" style="cursor: pointer;">
             <input type="checkbox" class="form-check-input mt-1 oferta-check" value="${o._id}" ${checked} />
             <div class="flex-grow-1 small">
-              <div class="fw-semibold">${asig.clave || ""} - ${asig.nombre || ""} <span class="text-secondary fw-normal">(${asig.creditos || 0} cr · ${o.seccion || ""})</span></div>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
+                <span class="fw-semibold">${asig.clave || ""} - ${asig.nombre || ""} <span class="text-secondary fw-normal">(${asig.creditos || 0} cr · ${o.seccion || ""})</span></span>
+                <span class="us-mod-badge ${modCls}">${modLabel}</span>
+              </div>
               <div class="text-secondary">${o.profesor} · ${horarioTxt}</div>
             </div>
           </label>

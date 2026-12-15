@@ -18,6 +18,16 @@ const horarioBloqueSchema = new mongoose.Schema(
       type: String,
       required: [true, "La hora de fin es obligatoria"],
       match: [/^\d{2}:\d{2}$/, "Formato de hora inválido (usar HH:MM)"]
+    },
+    salon: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    modalidadSesion: {
+      type: String,
+      enum: ["presencial", "en_linea", "asincrona"],
+      default: "presencial"
     }
   },
   { _id: false }
@@ -50,6 +60,18 @@ const ofertaSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: "Aula B-204"
+    },
+    modalidad: {
+      type: String,
+      enum: [
+        "Presencial",
+        "En línea",
+        "Asíncrona",
+        "Mixta (Presencial + En línea)",
+        "Mixta (Presencial + Asíncrona)",
+        "Mixta (En línea + Asíncrona)"
+      ],
+      default: "Presencial"
     },
     cupoDisponible: {
       type: Number,

@@ -23,6 +23,10 @@ function horaAMinutos(horaStr) {
  * 1) Asignaturas repetidas (dos ofertas distintas de la misma materia).
  * 2) Cruces de horario (mismo día con traslape: inicioA < finB && inicioB < finA).
  */
+function esBloqueAsincrono(b) {
+  return b && (b.modalidadSesion === "asincrona" || b.dia === "Sábado");
+}
+
 function detectarCruces(ofertas) {
   const cruces = [];
   const materiasDuplicadas = [];
@@ -56,7 +60,9 @@ function detectarCruces(ofertas) {
       const bloquesB = ofertaB.horarios || [];
 
       for (const bA of bloquesA) {
+        if (esBloqueAsincrono(bA)) continue;
         for (const bB of bloquesB) {
+          if (esBloqueAsincrono(bB)) continue;
           if (bA.dia !== bB.dia) continue;
 
           const inicioA = horaAMinutos(bA.horaInicio);
@@ -96,9 +102,10 @@ function detectarCruces(ofertas) {
  */
 function calcularMetricas(ofertas) {
   let totalCreditos = 0;
-  let minutosClase = 0;
+  let minutosSincronos = 0;
+  let minutosAsincronos = 0;
 
-  // Agrupamos bloques por día (Lunes a Viernes)
+  // Agrupamos bloques síncronos por día (Lunes a Viernes)
   const bloquesPorDia = {};
   for (const dia of DIAS_SEMANA) {
     bloquesPorDia[dia] = [];
@@ -113,9 +120,14 @@ function calcularMetricas(ofertas) {
     for (const b of bloques) {
       const inicio = horaAMinutos(b.horaInicio);
       const fin = horaAMinutos(b.horaFin);
-      if (fin > inicio) {
-        minutosClase += fin - inicio;
+      const duracion = fin > inicio ? fin - inicio : 0;
+
+      if (esBloqueAsincrono(b)) {
+        minutosAsincronos += duracion;
+        continue;
       }
+
+      minutosSincronos += duracion;
       if (bloquesPorDia[b.dia]) {
         bloquesPorDia[b.dia].push({ inicio, fin });
       }
@@ -157,15 +169,22 @@ function calcularMetricas(ofertas) {
     }
   }
 
-  const horasSemana = Number((minutosClase / 60).toFixed(1));
+  const horasSincronas = Number((minutosSincronos / 60).toFixed(1));
+  const horasAsincronas = Number((minutosAsincronos / 60).toFixed(1));
+  const horasSemana = Number(((minutosSincronos + minutosAsincronos) / 60).toFixed(1));
   const huecosHoras = Number((minutosHuecos / 60).toFixed(1));
   const diasConClase = DIAS_SEMANA.length - diasLibres.length;
 
   let resumen = `Concentras tus clases en ${diasConClase} día(s)`;
   if (huecosHoras === 0) {
-    resumen += ", sin horas libres entre materias.";
+    resumen += ", sin horas libres entre materias";
   } else {
-    resumen += ` y tienes ${huecosHoras} h libres entre clases.`;
+    resumen += ` y tienes ${huecosHoras} h libres entre clases`;
+  }
+  if (horasAsincronas > 0) {
+    resumen += ` (+ ${horasAsincronas} h asíncronas).`;
+  } else {
+    resumen += ".";
   }
 
   return {
@@ -173,6 +192,8 @@ function calcularMetricas(ofertas) {
     limiteCreditos: LIMITE_CREDITOS,
     totalMaterias: ofertas.length,
     horasSemana,
+    horasSincronas,
+    horasAsincronas,
     madrugadas: {
       cantidad: diasMadrugada.length,
       dias: diasMadrugada

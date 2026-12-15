@@ -134,16 +134,27 @@ function horaAMinutos(horaStr) {
 function construirGridSemanal(horario) {
   const ofertas = horario.ofertas || [];
   const bloquesPorDia = { Lunes: [], Martes: [], Miércoles: [], Jueves: [], Viernes: [] };
+  const asincronas = [];
 
   ofertas.forEach((oferta, idx) => {
     const asig = oferta.idAsignatura || {};
     (oferta.horarios || []).forEach((b) => {
+      if (b.modalidadSesion === "asincrona" || b.dia === "Sábado") {
+        asincronas.push({
+          clave: asig.clave || "",
+          nombre: asig.nombre || "Materia",
+          hrs: Number(((horaAMinutos(b.horaFin) - horaAMinutos(b.horaInicio)) / 60).toFixed(1))
+        });
+        return;
+      }
       if (bloquesPorDia[b.dia]) {
         bloquesPorDia[b.dia].push({
           clave: asig.clave || "",
           nombre: asig.nombre || "Materia",
           horaInicio: b.horaInicio,
           horaFin: b.horaFin,
+          modalidadSesion: b.modalidadSesion || "presencial",
+          salon: b.salon || oferta.aula || "",
           colorIdx: idx % 5
         });
       }
@@ -178,9 +189,13 @@ function construirGridSemanal(horario) {
         const topPx = Math.max(0, ((inicioMin - HORA_INICIO_GRID * 60) / 60) * PX_POR_HORA);
         const heightPx = Math.max(26, ((finMin - inicioMin) / 60) * PX_POR_HORA - 4);
 
+        const isOnline = b.modalidadSesion === "en_linea";
+        const extraClass = isOnline ? "mod-en_linea" : `color-${b.colorIdx}`;
+        const iconHtml = isOnline ? '<i class="bi bi-camera-video me-1"></i>' : "";
+
         return `
-          <div class="us-class-block color-${b.colorIdx}" style="top: ${topPx}px; height: ${heightPx}px;" title="${b.clave} ${b.nombre} (${b.horaInicio}-${b.horaFin})">
-            <div class="fw-bold">${b.clave}</div>
+          <div class="us-class-block ${extraClass}" style="top: ${topPx}px; height: ${heightPx}px;" title="${b.clave} ${b.nombre} (${b.horaInicio}-${b.horaFin})">
+            <div class="fw-bold">${iconHtml}${b.clave}</div>
             <div class="text-truncate">${b.nombre}</div>
             <div style="font-size: 0.64rem; opacity: 0.85;">${b.horaInicio}–${b.horaFin}</div>
           </div>
@@ -191,8 +206,18 @@ function construirGridSemanal(horario) {
     return `<div class="us-day-col">${bloquesHtml}</div>`;
   }).join("");
 
+  const asyncHtml =
+    asincronas.length > 0
+      ? `<div class="us-async-tray py-2 px-3 mb-3 small">
+          <div class="fw-semibold mb-1" style="color:#5b21b6;"><i class="bi bi-clock-history me-1"></i>Trabajo asíncrono (sin horario fijo)</div>
+          <div class="d-flex flex-wrap gap-2">${asincronas
+            .map((a) => `<span class="us-mod-badge us-mod-asincrona">${a.clave} · ${a.hrs}h</span>`)
+            .join("")}</div>
+        </div>`
+      : "";
+
   return `
-    <div class="us-week-grid mb-3">
+    <div class="us-week-grid mb-2">
       <div class="us-week-header">
         <div>HORA</div>
         <div>Lunes</div>
@@ -206,6 +231,7 @@ function construirGridSemanal(horario) {
         ${diasHtml}
       </div>
     </div>
+    ${asyncHtml}
   `;
 }
 
