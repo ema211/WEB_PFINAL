@@ -137,6 +137,36 @@
       </div>
     </div>
 
+    <!-- Modal Vista Previa en Grande y Exportar -->
+    <div class="modal fade" id="modalPreviewHorario" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0">
+          <div class="modal-header border-bottom">
+            <div>
+              <h5 class="modal-title fw-bold mb-0" id="preview-titulo">Vista previa de horario</h5>
+              <div class="small text-secondary" id="preview-subtitulo">Verano 2027 · UniSchedule</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body p-4" id="preview-horario-body"></div>
+          <div class="modal-footer border-top justify-content-between flex-wrap gap-2">
+            <a id="preview-link-constructor" href="/constructor.html" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-calendar2-week me-1"></i> Abrir en Constructor
+            </a>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-exportar-ics">
+                <i class="bi bi-calendar-plus me-1"></i> Descargar .ics (Calendario)
+              </button>
+              <button type="button" class="btn btn-us-indigo btn-sm" id="btn-exportar-pdf">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Exportar PDF / Imprimir
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <footer class="us-footer">
       <div class="container d-flex justify-content-between flex-wrap gap-2">
         <span>UniSchedule · Planeación académica</span>

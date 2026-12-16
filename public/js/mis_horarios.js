@@ -7,10 +7,13 @@ let ofertasCatalogo = [];
 let ofertasCargando = false;
 let ofertasSeleccionadasSet = new Set();
 let modalHorarioObj = null;
+let modalPreviewObj = null;
+let horarioEnPreview = null;
 
 document.addEventListener("DOMContentLoaded", () => {
   renderNavbar("horarios");
   modalHorarioObj = new bootstrap.Modal(document.getElementById("modalHorario"));
+  modalPreviewObj = new bootstrap.Modal(document.getElementById("modalPreviewHorario"));
 
   configurarEventos();
   verificarSesionYCargar();
@@ -48,6 +51,8 @@ function configurarEventos() {
   document.getElementById("select-estado").addEventListener("change", renderizarHorarios);
   document.getElementById("modal-buscar-oferta").addEventListener("input", () => pintarCheckboxesOfertas());
   document.getElementById("form-horario").addEventListener("submit", guardarHorarioForm);
+  document.getElementById("btn-exportar-pdf").addEventListener("click", imprimirPreviewHorario);
+  document.getElementById("btn-exportar-ics").addEventListener("click", exportarPreviewICS);
 }
 
 async function verificarSesionYCargar() {
@@ -188,6 +193,9 @@ function renderizarHorarios() {
             <p class="small text-secondary mb-3">${m.resumen}</p>
 
             <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+              <button class="btn btn-us-primary btn-sm" onclick="abrirPreviewHorario('${h._id}')">
+                <i class="bi bi-eye me-1"></i> Ver horario
+              </button>
               <a href="/constructor.html?id=${h._id}" class="btn btn-us-indigo btn-sm">
                 <i class="bi bi-calendar2-week me-1"></i> Constructor
               </a>
@@ -394,4 +402,266 @@ async function eliminarHorario(id, nombre) {
   } catch (err) {
     mostrarAlerta(`No se pudo eliminar: ${err.message}`, "danger");
   }
+}
+
+function horaAMinutosPreview(horaStr) {
+  const [hh, mm] = String(horaStr || "07:00").split(":").map(Number);
+  return (hh || 0) * 60 + (mm || 0);
+}
+
+function abrirPreviewHorario(id) {
+  const h = horariosLista.find((item) => item._id === id);
+  if (!h) return;
+
+  horarioEnPreview = h;
+  const m = h.metricas;
+  const sinCruces = !h.cruces.tieneCruces;
+  const diasSemana = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
+  const bloquesPorDia = { Lunes: [], Martes: [], Miércoles: [], Jueves: [], Viernes: [] };
+  const asincronas = [];
+
+  (h.ofertas || []).forEach((oferta, idx) => {
+    const asig = oferta.idAsignatura || {};
+    (oferta.horarios || []).forEach((b) => {
+      const durH = Number(((horaAMinutosPreview(b.horaFin) - horaAMinutosPreview(b.horaInicio)) / 60).toFixed(1));
+      if (b.modalidadSesion === "asincrona" || b.dia === "Sábado") {
+        asincronas.push({
+          clave: asig.clave || "",
+          nombre: asig.nombre || "Materia",
+          profesor: oferta.profesor || "",
+          hrs: durH
+        });
+        return;
+      }
+      if (bloquesPorDia[b.dia]) {
+        bloquesPorDia[b.dia].push({
+          clave: asig.clave || "",
+          nombre: asig.nombre || "Materia",
+          profesor: oferta.profesor || "",
+          seccion: oferta.seccion || "",
+          horaInicio: b.horaInicio,
+          horaFin: b.horaFin,
+          salon: b.salon || oferta.aula || "",
+          modalidadSesion: b.modalidadSesion || "presencial",
+          colorIdx: idx % 5
+        });
+      }
+    });
+  });
+
+  // Columna de horas 07:00 a 20:00 (14 bloques * 44px = 616px)
+  let horasHtml = "";
+  for (let hr = 7; hr < 21; hr++) {
+    horasHtml += `<div class="us-preview-hour">${String(hr).padStart(2, "0")}:00</div>`;
+  }
+
+  const diasHtml = diasSemana
+    .map((dia) => {
+      const lista = bloquesPorDia[dia];
+      if (lista.length === 0) {
+        return `
+          <div class="us-preview-day-col">
+            <div class="us-day-free">
+              <i class="bi bi-cup-hot fs-5"></i>
+              <span>Día libre</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const bloquesHtml = lista
+        .map((b) => {
+          const topPx = Math.max(0, ((horaAMinutosPreview(b.horaInicio) - 420) / 60) * 44);
+          const heightPx = Math.max(32, ((horaAMinutosPreview(b.horaFin) - horaAMinutosPreview(b.horaInicio)) / 60) * 44 - 4);
+          const isOnline = b.modalidadSesion === "en_linea";
+          const cls = isOnline ? "mod-en_linea" : `color-${b.colorIdx}`;
+          const loc = isOnline
+            ? '<i class="bi bi-camera-video me-1"></i>En línea'
+            : `<i class="bi bi-building me-1"></i>${b.salon || "Presencial"}`;
+
+          return `
+            <div class="us-class-block ${cls}" style="top:${topPx}px;height:${heightPx}px;font-size:0.76rem;">
+              <div class="fw-bold text-truncate">${b.clave} · ${b.nombre}</div>
+              <div>${b.horaInicio}–${b.horaFin} · ${loc}</div>
+              <div class="text-truncate" style="opacity:0.85;">${b.profesor}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `<div class="us-preview-day-col">${bloquesHtml}</div>`;
+    })
+    .join("");
+
+  const asyncHtml =
+    asincronas.length > 0
+      ? `<div class="us-async-tray mb-4">
+          <div class="fw-semibold small mb-2" style="color:#5b21b6;">
+            <i class="bi bi-clock-history me-1"></i> Trabajo Asíncrono (sin horario fijo)
+          </div>
+          <div class="row g-2">
+            ${asincronas
+              .map(
+                (a) => `<div class="col-md-6"><div class="us-async-card small"><strong>${a.clave} · ${a.nombre}</strong><div class="text-secondary">${a.profesor} · ${a.hrs} h/sem</div></div></div>`
+              )
+              .join("")}
+          </div>
+        </div>`
+      : "";
+
+  const filasTabla = (h.ofertas || [])
+    .map((o) => {
+      const asig = o.idAsignatura || {};
+      const horarioStr = (o.horarios || [])
+        .map((b) => {
+          if (b.modalidadSesion === "asincrona" || b.dia === "Sábado") return "Asíncrono";
+          const loc = b.modalidadSesion === "en_linea" ? "En línea" : (b.salon || o.aula || "");
+          return `${b.dia.slice(0, 3)} ${b.horaInicio}–${b.horaFin}${loc ? ` (${loc})` : ""}`;
+        })
+        .join("<br>");
+
+      return `
+        <tr>
+          <td class="fw-semibold">${asig.clave || ""}</td>
+          <td>${asig.nombre || ""}</td>
+          <td>${o.seccion || ""}</td>
+          <td>${o.profesor || ""}</td>
+          <td><span class="badge bg-light text-dark border">${o.modalidad || "Presencial"}</span></td>
+          <td class="small">${horarioStr}</td>
+          <td class="text-center fw-semibold">${asig.creditos || 0}</td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  document.getElementById("preview-titulo").textContent = `${h.nombre} (${h.etiqueta || "Personalizado"})`;
+  document.getElementById("preview-subtitulo").textContent = `${h.periodo || "Verano 2027"} · ${m.totalMaterias} materias · ${m.totalCreditos} créditos · ${m.diasLibres.cantidad} día(s) libre(s)`;
+  document.getElementById("preview-link-constructor").href = `/constructor.html?id=${h._id}`;
+
+  document.getElementById("preview-horario-body").innerHTML = `
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div class="d-flex flex-wrap gap-3 small">
+        <span><strong>${m.totalCreditos}</strong> créditos</span>
+        <span><strong>${m.totalMaterias}</strong> materias</span>
+        <span><strong>${m.horasSemana} h</strong> / semana</span>
+        <span><strong>${m.diasLibres.cantidad}</strong> día(s) libre(s)</span>
+      </div>
+      <span class="${sinCruces ? "us-badge-ok" : "us-badge-error"}">
+        <i class="bi ${sinCruces ? "bi-check-circle" : "bi-exclamation-triangle"} me-1"></i>
+        ${sinCruces ? "Sin cruces" : `${h.cruces.totalCruces} cruce(s)`}
+      </span>
+    </div>
+
+    <div class="us-week-grid mb-3" style="overflow-x:auto;">
+      <div style="min-width:680px;">
+        <div class="us-week-header">
+          <div>HORA</div>
+          <div>Lunes</div>
+          <div>Martes</div>
+          <div>Miércoles</div>
+          <div>Jueves</div>
+          <div>Viernes</div>
+        </div>
+        <div class="us-week-body">
+          <div class="us-hours-col">${horasHtml}</div>
+          ${diasHtml}
+        </div>
+      </div>
+    </div>
+
+    ${asyncHtml}
+
+    <h6 class="fw-bold mb-2">Detalle de materias y grupos</h6>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered align-middle small mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Clave</th>
+            <th>Asignatura</th>
+            <th>Grupo</th>
+            <th>Profesor</th>
+            <th>Modalidad</th>
+            <th>Horario y salón</th>
+            <th class="text-center">Créditos</th>
+          </tr>
+        </thead>
+        <tbody>${filasTabla || '<tr><td colspan="7" class="text-center text-secondary">Sin materias</td></tr>'}</tbody>
+      </table>
+    </div>
+  `;
+
+  modalPreviewObj.show();
+}
+
+function imprimirPreviewHorario() {
+  document.body.classList.add("us-printing-preview");
+  const limpiar = () => {
+    document.body.classList.remove("us-printing-preview");
+    window.removeEventListener("afterprint", limpiar);
+  };
+  window.addEventListener("afterprint", limpiar);
+  window.print();
+  // Fallback por si el navegador no dispara afterprint al cancelar
+  setTimeout(limpiar, 1500);
+}
+
+function exportarPreviewICS() {
+  if (!horarioEnPreview) return;
+
+  const mapaDiaICS = {
+    Lunes: { byday: "MO", offset: 0 },
+    Martes: { byday: "TU", offset: 1 },
+    Miércoles: { byday: "WE", offset: 2 },
+    Jueves: { byday: "TH", offset: 3 },
+    Viernes: { byday: "FR", offset: 4 }
+  };
+
+  // Lunes base de ejemplo (11 de enero 2027) para generar eventos semanales recurrentes
+  const baseDate = new Date(2027, 0, 11);
+  const pad = (n) => String(n).padStart(2, "0");
+  const fmtDate = (d, hhmm) => {
+    const [h, m] = hhmm.split(":");
+    return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(h)}${pad(m)}00`;
+  };
+
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//UniSchedule//ITESO//ES",
+    "CALSCALE:GREGORIAN"
+  ];
+
+  (horarioEnPreview.ofertas || []).forEach((o, idx) => {
+    const asig = o.idAsignatura || {};
+    (o.horarios || []).forEach((b, bIdx) => {
+      if (b.modalidadSesion === "asincrona" || !mapaDiaICS[b.dia]) return;
+      const info = mapaDiaICS[b.dia];
+      const fecha = new Date(baseDate);
+      fecha.setDate(baseDate.getDate() + info.offset);
+      const loc = b.modalidadSesion === "en_linea" ? "En línea (Videoconferencia)" : (b.salon || o.aula || "ITESO");
+
+      lines.push("BEGIN:VEVENT");
+      lines.push(`UID:unischedule-${horarioEnPreview._id}-${idx}-${bIdx}@iteso.mx`);
+      lines.push(`SUMMARY:${asig.clave || ""} - ${asig.nombre || "Clase"}`);
+      lines.push(`LOCATION:${loc}`);
+      lines.push(`DESCRIPTION:Profesor: ${o.profesor || ""} | Grupo: ${o.seccion || ""} | Modalidad: ${o.modalidad || "Presencial"}`);
+      lines.push(`DTSTART:${fmtDate(fecha, b.horaInicio)}`);
+      lines.push(`DTEND:${fmtDate(fecha, b.horaFin)}`);
+      lines.push(`RRULE:FREQ=WEEKLY;BYDAY=${info.byday};COUNT=16`);
+      lines.push("END:VEVENT");
+    });
+  });
+
+  lines.push("END:VCALENDAR");
+
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const slug = (horarioEnPreview.nombre || "horario").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  a.href = url;
+  a.download = `${slug}_unischedule.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }

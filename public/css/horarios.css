@@ -242,3 +242,56 @@
   border-radius: 10px;
   padding: 0.55rem 0.75rem;
 }
+
+/* Preview en grande de un solo horario (Modal XL en Mis Horarios) */
+.us-preview-hour {
+  height: 44px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  text-align: right;
+  padding-right: 0.45rem;
+  padding-top: 3px;
+  border-bottom: 1px dashed #eef2f6;
+}
+
+.us-preview-day-col {
+  position: relative;
+  border-right: 1px solid #f1f5f9;
+  min-height: 616px; /* 14 horas (07:00-21:00) * 44px */
+  background-image: linear-gradient(to bottom, #f1f5f9 1px, transparent 1px);
+  background-size: 100% 44px;
+}
+
+.us-preview-day-col:last-child {
+  border-right: none;
+}
+
+@media print {
+  body.us-printing-preview main,
+  body.us-printing-preview #modalHorario,
+  body.us-printing-preview .modal-backdrop {
+    display: none !important;
+  }
+
+  body.us-printing-preview #modalPreviewHorario {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  body.us-printing-preview #modalPreviewHorario .modal-dialog {
+    max-width: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  body.us-printing-preview #modalPreviewHorario .modal-content {
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  body.us-printing-preview #modalPreviewHorario .modal-footer,
+  body.us-printing-preview #modalPreviewHorario .btn-close {
+    display: none !important;
+  }
+}
